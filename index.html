@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-Нолики</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .match-settings {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .match-settings label {
+            font-size: 1em;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .match-settings select {
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 1em;
+            color: #667eea;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .match-settings select:hover {
+            background: #f0f0ff;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf5 100%);
+            border-radius: 15px;
+        }
+
+        .score-item {
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .score-item.x-score {
+            background: rgba(102, 126, 234, 0.15);
+        }
+
+        .score-item.draw-score {
+            background: rgba(150, 150, 150, 0.15);
+        }
+
+        .score-item.o-score {
+            background: rgba(118, 75, 162, 0.15);
+        }
+
+        .score-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .x-score .score-value {
+            color: #667eea;
+        }
+
+        .draw-score .score-value {
+            color: #888;
+        }
+
+        .o-score .score-value {
+            color: #764ba2;
+        }
+
+        .score-item.updated {
+            animation: scoreBump 0.5s ease;
+        }
+
+        @keyframes scoreBump {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .progress-bar {
+            margin: 15px 0;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .status {
+            font-size: 1.4em;
+            margin: 15px 0;
+            color: #333;
+            min-height: 40px;
+            font-weight: 600;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            grid-template-rows: repeat(3, 110px);
+            gap: 10px;
+            margin: 20px auto;
+            justify-content: center;
+        }
+
+        .cell {
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            font-size: 3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #667eea;
+        }
+
+        .cell:hover:not(.taken) {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #667eea;
+            animation: pop 0.3s ease;
+        }
+
+        .cell.o {
+            color: #764ba2;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.05em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .new-match-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .winner {
+            animation: pulse 0.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .match-won-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .match-won-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .match-won-card {
+            background: white;
+            padding: 40px 50px;
+            border-radius: 20px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+            max-width: 400px;
+        }
+
+        .match-won-overlay.active .match-won-card {
+            transform: scale(1);
+        }
+
+        .match-won-card h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .match-won-card .trophy {
+            font-size: 4em;
+            margin: 10px 0;
+            animation: trophyBounce 1s ease infinite;
+        }
+
+        @keyframes trophyBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .match-won-card p {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Крестики-Нолики</h1>
+
+        <div class="match-settings">
+            <label for="winsToWin">Играть до:</label>
+            <select id="winsToWin">
+                <option value="1">1 победы</option>
+                <option value="3">3 побед</option>
+                <option value="5" selected>5 побед</option>
+                <option value="7">7 побед</option>
+                <option value="10">10 побед</option>
+            </select>
+        </div>
+
+        <div class="scoreboard">
+            <div class="score-item x-score">
+                <div class="score-label">Игрок X</div>
+                <div class="score-value" id="scoreX">0</div>
+            </div>
+            <div class="score-item draw-score">
+                <div class="score-label">Ничьи</div>
+                <div class="score-value" id="scoreDraw">0</div>
+            </div>
+            <div class="score-item o-score">
+                <div class="score-label">Игрок O</div>
+                <div class="score-value" id="scoreO">0</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="status" id="status">Ход игрока: X</div>
+
+        <div class="board" id="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <div class="buttons">
+            <button class="btn reset-btn" id="resetBtn">Следующая партия</button>
+            <button class="btn new-match-btn" id="newMatchBtn">Новый матч</button>
+        </div>
+    </div>
+
+    <div class="match-won-overlay" id="matchWonOverlay">
+        <div class="match-won-card">
+            <div class="trophy">🏆</div>
+            <h2 id="matchWinnerTitle">Победа!</h2>
+            <p id="matchWinnerText"></p>
+            <button class="btn new-match-btn" id="playAgainBtn">Играть снова</button>
+        </div>
+    </div>
+
+    <script>
+        const cells = document.querySelectorAll('.cell');
+        const statusEl = document.getElementById('status');
+        const resetBtn = document.getElementById('resetBtn');
+        const newMatchBtn = document.getElementById('newMatchBtn');
+        const winsToWinSelect = document.getElementById('winsToWin');
+        const scoreXEl = document.getElementById('scoreX');
+        const scoreOEl = document.getElementById('scoreO');
+        const scoreDrawEl = document.getElementById('scoreDraw');
+        const progressFill = document.getElementById('progressFill');
+        const matchWonOverlay = document.getElementById('matchWonOverlay');
+        const matchWinnerTitle = document.getElementById('matchWinnerTitle');
+        const matchWinnerText = document.getElementById('matchWinnerText');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        let currentPlayer = 'X';
+        let startingPlayer = 'X';
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let matchOver = false;
+
+        let score = { X: 0, O: 0, draw: 0 };
+        let winsToWin = parseInt(winsToWinSelect.value);
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function handleCellClick(e) {
+            if (matchOver) return;
+            const cell = e.target;
+            const index = cell.getAttribute('data-index');
+
+            if (gameBoard[index] !== '' || !gameActive) return;
+
+            updateCell(cell, index);
+            checkResult();
+        }
+
+        function updateCell(cell, index) {
+            gameBoard[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add('taken', currentPlayer.toLowerCase());
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningCombination = [];
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameBoard[a] === '' || gameBoard[b] === '' || gameBoard[c] === '') continue;
+                if (gameBoard[a] === gameBoard[b] && gameBoard[b] === gameBoard[c]) {
+                    roundWon = true;
+                    winningCombination = [a, b, c];
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                score[currentPlayer]++;
+                updateScoreDisplay(currentPlayer === 'X' ? 'x' : 'o');
+                highlightWinningCells(winningCombination);
+                statusEl.textContent = `Игрок ${currentPlayer} выиграл партию!`;
+                statusEl.classList.add('winner');
+                gameActive = false;
+
+                if (score[currentPlayer] >= winsToWin) {
+                    matchOver = true;
+                    setTimeout(() => showMatchWinner(currentPlayer), 1200);
+                } else {
+                    statusEl.textContent += ` (до ${winsToWin} побед)`;
+                }
+                updateProgress();
+                return;
+            }
+
+            if (!gameBoard.includes('')) {
+                score.draw++;
+                updateScoreDisplay('draw');
+                statusEl.textContent = 'Ничья!';
+                gameActive = false;
+                updateProgress();
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusEl.textContent = `Ход игрока: ${currentPlayer}`;
+        }
+
+        function updateScoreDisplay(type) {
+            scoreXEl.textContent = score.X;
+            scoreOEl.textContent = score.O;
+            scoreDrawEl.textContent = score.draw;
+
+            let targetEl;
+            if (type === 'x') targetEl = scoreXEl.parentElement;
+            else if (type === 'o') targetEl = scoreOEl.parentElement;
+            else targetEl = scoreDrawEl.parentElement;
+
+            targetEl.classList.remove('updated');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('updated');
+        }
+
+        function updateProgress() {
+            const maxProgress = Math.max(score.X, score.O);
+            const percent = Math.min(100, (maxProgress / winsToWin) * 100);
+            progressFill.style.width = percent + '%';
+        }
+
+        function highlightWinningCells(combination) {
+            combination.forEach(index => {
+                cells[index].style.background = '#ffd700';
+                cells[index].style.transform = 'scale(1.1)';
+            });
+        }
+
+        function showMatchWinner(winner) {
+            matchWinnerTitle.textContent = `Победил игрок ${winner}!`;
+            matchWinnerText.textContent = `Счёт: ${score.X} : ${score.O} (ничьих: ${score.draw})`;
+            matchWonOverlay.classList.add('active');
+        }
+
+        function hideMatchWinner() {
+            matchWonOverlay.classList.remove('active');
+        }
+
+        function resetRound() {
+            if (matchOver) return;
+            
+            // Меняем игрока, который начинает партию
+            startingPlayer = startingPlayer === 'X' ? 'O' : 'X';
+            currentPlayer = startingPlayer;
+            
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            statusEl.textContent = `Ход игрока: ${currentPlayer}`;
+            statusEl.classList.remove('winner');
+
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('taken', 'x', 'o');
+                cell.style.background = '#f0f0f0';
+                cell.style.transform = 'scale(1)';
+            });
+        }
+
+        function resetMatch() {
+            score = { X: 0, O: 0, draw: 0 };
+            matchOver = false;
+            startingPlayer = 'X';
+            currentPlayer = 'X';
+            scoreXEl.textContent = '0';
+            scoreOEl.textContent = '0';
+            scoreDrawEl.textContent = '0';
+            progressFill.style.width = '0%';
+            hideMatchWinner();
+            
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            statusEl.textContent = 'Ход игрока: X';
+            statusEl.classList.remove('winner');
+
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('taken', 'x', 'o');
+                cell.style.background = '#f0f0f0';
+                cell.style.transform = 'scale(1)';
+            });
+        }
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        resetBtn.addEventListener('click', resetRound);
+        newMatchBtn.addEventListener('click', resetMatch);
+        playAgainBtn.addEventListener('click', resetMatch);
+
+        winsToWinSelect.addEventListener('change', () => {
+            winsToWin = parseInt(winsToWinSelect.value);
+            updateProgress();
+            if (matchOver && (score.X < winsToWin && score.O < winsToWin)) {
+                matchOver = false;
+                hideMatchWinner();
+                if (!gameActive) {
+                    statusEl.textContent = `Ход игрока: ${currentPlayer}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
